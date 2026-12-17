@@ -9,11 +9,18 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.QUIET_FEED_KEYSTORE_B64 != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - if: env.HAS_KEY != 'true'
+        run: echo "::notice::QUIET_FEED_KEYSTORE_B64 secret not set; nothing built."
+      - if: env.HAS_KEY == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_KEY == 'true'
+        uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - name: Test and build signed APK
+      - if: env.HAS_KEY == 'true'
+        name: Test and build signed APK
         env:
           KEYSTORE_B64: ${{ secrets.QUIET_FEED_KEYSTORE_B64 }}
         run: |
@@ -22,7 +29,8 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/k.jks" VERSION_CODE="${GITHUB_REF_NAME#quiet-feed-v}"
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk QuietFeed.apk
-      - name: Publish release (not marked latest: GK Prep's updater reads "latest" from this repo)
+      - if: env.HAS_KEY == 'true'
+        name: Publish release (not marked latest: GK Prep's updater reads "latest" from this repo)
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" QuietFeed.apk --title "Quiet Feed ${GITHUB_REF_NAME#quiet-feed-v}" --latest=false --generate-notes
