@@ -29,7 +29,7 @@
       + '[data-quiet-save]{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;'
       + 'cursor:pointer;color:inherit;opacity:.85;flex:none}'
       + '[data-quiet-save]:active{opacity:.4}'
-      + '#quiet-reel-save{position:fixed;right:14px;top:14px;z-index:9999;background:rgba(0,0,0,.45);color:#fff}'
+      + '#quiet-reel-save{position:fixed;right:14px;top:72px;z-index:9999;background:rgba(0,0,0,.45);color:#fff}'
       + '#quiet-limit{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.94);color:#fff;display:flex;flex-direction:column;'
       + 'align-items:center;justify-content:center;text-align:center;font:16px/1.5 system-ui,sans-serif;padding:32px}'
       + '#quiet-limit b{font-size:22px;margin-bottom:8px}'

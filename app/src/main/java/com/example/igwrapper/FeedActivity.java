@@ -134,6 +134,7 @@ public class FeedActivity extends Activity {
             pull.postDelayed(() -> pull.setRefreshing(false), 1500);
         });
         root.addView(pull);
+        addGear(root);
         int barHeight = (int) (3 * getResources().getDisplayMetrics().density);
         root.addView(progress, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, barHeight, Gravity.TOP));
         progress.setScaleY(2f);
@@ -329,6 +330,72 @@ public class FeedActivity extends Activity {
                     openSettings();
                 })
                 .show();
+    }
+
+    /** The Settings button: a small gear floating over the page. Tap it for Settings; drag it out of the way
+     *  if it covers something (its place is remembered). */
+    @SuppressLint("ClickableViewAccessibility")
+    private void addGear(FrameLayout parent) {
+        float dp = getResources().getDisplayMetrics().density;
+        int size = (int) (40 * dp), pad = (int) (9 * dp);
+        ImageView gear = new ImageView(this);
+        gear.setImageResource(R.drawable.ic_gear);
+        gear.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(Color.argb(150, 0, 0, 0));
+        gear.setBackground(bg);
+        gear.setElevation(4 * dp);
+        gear.setContentDescription("Quiet Feed settings");
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.START);
+        parent.addView(gear, lp);
+        // Starts at the top right; afterwards wherever it was last dropped (as a fraction of the screen).
+        parent.post(() -> placeGear(gear, parent, prefs.getFloat("gearX", 1f), prefs.getFloat("gearY", 0f)));
+        // Again whenever the screen changes size or the system bars move (rotation, keyboard).
+        parent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                v.post(() -> placeGear(gear, parent, prefs.getFloat("gearX", 1f), prefs.getFloat("gearY", 0f))));
+        float[] down = new float[4];
+        boolean[] dragged = new boolean[1];
+        gear.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    down[0] = e.getRawX(); down[1] = e.getRawY(); down[2] = v.getX(); down[3] = v.getY();
+                    dragged[0] = false;
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    float dx = e.getRawX() - down[0], dy = e.getRawY() - down[1];
+                    if (!dragged[0] && Math.hypot(dx, dy) < 12 * dp) return true;
+                    dragged[0] = true;
+                    v.setX(clamp(down[2] + dx, freeX(parent), parent.getWidth() - parent.getPaddingRight() - v.getWidth()));
+                    v.setY(clamp(down[3] + dy, parent.getPaddingTop(), parent.getHeight() - parent.getPaddingBottom() - v.getHeight()));
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                    if (dragged[0]) {
+                        float w = parent.getWidth() - parent.getPaddingRight() - v.getWidth() - freeX(parent);
+                        float h = parent.getHeight() - parent.getPaddingBottom() - v.getHeight() - parent.getPaddingTop();
+                        prefs.edit().putFloat("gearX", w <= 0 ? 1f : (v.getX() - freeX(parent)) / w)
+                                .putFloat("gearY", h <= 0 ? 0f : (v.getY() - parent.getPaddingTop()) / h).apply();
+                    } else {
+                        v.performClick();
+                        openSettings();
+                    }
+                    return true;
+            }
+            return false;
+        });
+    }
+
+    private static float freeX(FrameLayout parent) { return parent.getPaddingLeft(); }
+
+    private static float clamp(float v, float min, float max) { return Math.max(min, Math.min(max, v)); }
+
+    private void placeGear(View gear, FrameLayout parent, float fx, float fy) {
+        float margin = 10 * getResources().getDisplayMetrics().density;
+        float minX = parent.getPaddingLeft() + margin, maxX = parent.getWidth() - parent.getPaddingRight() - gear.getWidth() - margin;
+        float minY = parent.getPaddingTop() + margin, maxY = parent.getHeight() - parent.getPaddingBottom() - gear.getHeight() - margin;
+        if (maxX < minX || maxY < minY) return;
+        gear.setX(minX + (maxX - minX) * clamp(fx, 0, 1));
+        gear.setY(minY + (maxY - minY) * clamp(fy, 0, 1));
     }
 
     /** A quick upward swipe on the page, the same as a finger: Reels auto-scroll uses it. */
