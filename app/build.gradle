@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 // CI passes VERSION_CODE from the tag (quiet-feed-v5 -> 5); the app compares it with the newest GitHub release.
-def vc = (System.getenv('VERSION_CODE') ?: '4').toInteger()
+def vc = (System.getenv('VERSION_CODE') ?: '8').toInteger()
 
 android {
     namespace 'com.example.igwrapper'
@@ -15,12 +15,16 @@ android {
     }
     signingConfigs {
         // Every release must use this same key or Android refuses to update the installed app.
-        // The keystore stays out of git; CI decodes it from the QUIET_FEED_KEYSTORE_B64 secret.
+        // Key and password stay out of git: locally in signing/ (keystore.properties + quiet-feed.jks),
+        // in CI from the QUIET_FEED_KEYSTORE_B64 and QUIET_FEED_KEYSTORE_PASSWORD secrets.
+        def p = new Properties()
+        def pf = rootProject.file('signing/keystore.properties')
+        if (pf.exists()) pf.withInputStream { p.load(it) }
         rel {
-            storeFile file(System.getenv('KEYSTORE_FILE') ?: '../signing/quiet-feed.jks')
-            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
-            keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey' // the key the first installs were signed with
-            keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
+            storeFile rootProject.file(System.getenv('KEYSTORE_FILE') ?: 'signing/' + (p.storeFile ?: 'quiet-feed.jks'))
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: p.storePassword
+            keyAlias System.getenv('KEY_ALIAS') ?: p.keyAlias ?: 'quietfeed'
+            keyPassword System.getenv('KEYSTORE_PASSWORD') ?: p.keyPassword
         }
     }
     buildTypes { release { signingConfig signingConfigs.rel; minifyEnabled false } }

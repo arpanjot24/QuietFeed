@@ -11,17 +11,20 @@ An Android app for their own Instagram account where:
 5. Auto-update: the app shows "Update available" when a new version is published.
 
 ## Where things are
-- Code: this `quiet-feed` branch of `arpanjot24/gk-prep-releases` (public repo; `main` holds GK Prep's APK releases).
+- Code: public repo `arpanjot24/QuietFeed`, branch `main` (moved from the `quiet-feed` branch of `gk-prep-releases` on 2026-12-17; releases v1-7 were never published there).
 - Package `com.example.igwrapper`, app name "Quiet Feed", plain Java, minSdk 24, targetSdk 35.
 - `Api.java`: Instagram's unofficial web endpoints with the login cookies (timeline, reels_tray, reels_media, likes, story seen). Ads are dropped while parsing. Unit tests in `ApiTest.java`.
 - `LoginActivity.java`: Instagram's own login page in a WebView; leaves for the native feed once logged in (`Links.isPastLogin`).
 - `FeedActivity` (feed + Stories button + menu), `StoriesActivity` (who posted), `ViewerActivity` (full-screen photos/videos/stories).
 - `Updater.java`: checks GitHub releases tagged `quiet-feed-vN` (N = versionCode), downloads and installs.
-- `.github/workflows/quiet-feed-release.yml`: pushing tag `quiet-feed-vN` builds, signs and publishes. It skips until the repo secret `QUIET_FEED_KEYSTORE_B64` exists.
+- `.github/workflows/quiet-feed-release.yml`: pushing tag `quiet-feed-vN` builds, signs and publishes. It skips until the repo secrets `QUIET_FEED_KEYSTORE_B64` and `QUIET_FEED_KEYSTORE_PASSWORD` exist.
 
 ## Signing key (important)
-Releases are signed with the key the phone's installed app already has (alias `androiddebugkey`, passwords `android`).
-The user has it as `QuietFeed-signing-key.txt` (base64). It is NOT in git. Local builds expect it at `signing/quiet-feed.jks`.
+On 2026-12-17 the app moved to a new key (alias `quietfeed`, random password), made on the user's PC. The old
+`androiddebugkey` key is retired, so the phone had to uninstall versions 1-7 once before installing version 8.
+Nothing about the key is in git. Local builds read `signing/keystore.properties` and `signing/quiet-feed.jks`
+(backup: `C:\Users\hp\android-build-tools\quietfeed.keystore` + `quietfeed-signing.properties`).
+CI needs the secrets `QUIET_FEED_KEYSTORE_B64` (contents of `signing/quiet-feed.jks.b64.txt`) and `QUIET_FEED_KEYSTORE_PASSWORD`.
 A different key means the phone refuses updates.
 
 ## Status at handoff

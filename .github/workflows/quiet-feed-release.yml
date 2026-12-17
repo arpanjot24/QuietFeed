@@ -1,5 +1,5 @@
 # Push a tag like quiet-feed-v6 (the number is the versionCode): runs the tests, builds a signed APK, publishes a release.
-# Needs the QUIET_FEED_KEYSTORE_B64 secret (the base64 signing key); without the same key, phones refuse the update.
+# Needs the QUIET_FEED_KEYSTORE_B64 (base64 signing key) and QUIET_FEED_KEYSTORE_PASSWORD secrets; without the same key, phones refuse the update.
 name: quiet-feed-release
 on:
   push:
@@ -10,10 +10,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      HAS_KEY: ${{ secrets.QUIET_FEED_KEYSTORE_B64 != '' }}
+      HAS_KEY: ${{ secrets.QUIET_FEED_KEYSTORE_B64 != '' && secrets.QUIET_FEED_KEYSTORE_PASSWORD != '' }}
     steps:
       - if: env.HAS_KEY != 'true'
-        run: echo "::notice::QUIET_FEED_KEYSTORE_B64 secret not set; nothing built."
+        run: echo "::notice::QUIET_FEED_KEYSTORE_B64 or QUIET_FEED_KEYSTORE_PASSWORD secret not set; nothing built."
       - if: env.HAS_KEY == 'true'
         uses: actions/checkout@v4
       - if: env.HAS_KEY == 'true'
@@ -23,6 +23,7 @@ jobs:
         name: Test and build signed APK
         env:
           KEYSTORE_B64: ${{ secrets.QUIET_FEED_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.QUIET_FEED_KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/k.jks"
           chmod +x gradlew
@@ -30,7 +31,7 @@ jobs:
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk QuietFeed.apk
       - if: env.HAS_KEY == 'true'
-        name: Publish release, not marked latest since GK Prep reads latest from this repo
+        name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" QuietFeed.apk --title "Quiet Feed ${GITHUB_REF_NAME#quiet-feed-v}" --latest=false --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" QuietFeed.apk --title "Quiet Feed ${GITHUB_REF_NAME#quiet-feed-v}" --generate-notes

@@ -22,8 +22,8 @@ import java.net.URL;
 
 /** Checks GitHub for a newer Quiet Feed release, downloads it and opens Android's installer. */
 final class Updater {
-    static final String REPO = "arpanjot24/gk-prep-releases";
-    // This repo also holds GK Prep's releases (plain vN tags); ours are quiet-feed-vN, N = versionCode.
+    static final String REPO = "arpanjot24/QuietFeed";
+    // Releases are tagged quiet-feed-vN, N = versionCode.
     static final String TAG = "quiet-feed-v";
 
     static final class Update {
