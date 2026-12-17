@@ -12,11 +12,15 @@ to switch to the website instead: version 10 is instagram.com in a WebView with 
 ## Where things are
 - Code: public repo `arpanjot24/QuietFeed`, branch `main`.
 - Package `com.example.igwrapper`, app name "Quiet Feed", plain Java, minSdk 24, targetSdk 35.
-- `FeedActivity.java`: the one screen. instagram.com in a WebView (login happens there too), menu with
-  "Show stories", "Reload", "Check for updates". Other sites open in the phone's browser (`Links.java`).
-  Blocks `/stories/` pages while stories are hidden. File picker works for posting.
-- `assets/quiet.js`: injected on every page. Hides the stories bar (the short strip holding 2+
-  `[aria-label^="Story by"]` buttons), hides posts labelled "Sponsored"/"Ad", and swallows taps on story links.
+- `FeedActivity.java`: the one screen. instagram.com in a WebView (login happens there too), full screen with
+  no title bar; the strips behind the system bars take the page's colour (black on Reels). Settings and
+  "Check for updates" are long-press shortcuts on the app icon (`res/xml/shortcuts.xml`). Settings has a switch
+  per hidden kind: stories, ads, suggested posts, people to follow (all hidden by default).
+  Other sites open in the phone's browser (`Links.java`). Blocks `/stories/` pages while stories are hidden.
+- `assets/quiet.js`: added at document start (androidx.webkit). Marks elements with `data-quiet="<kind>"` and
+  collapses them to height 0. Never `display:none`: Instagram's feed is virtualized and goes blank with it.
+  Stories bar only on the home page (`/`) and only a short wide strip, so Messages and Reels are untouched.
+  Ad reels (`reelAd`) keep their height, are invisible, muted, and scrolled past in the swipe direction.
   When Instagram changes its page, this is the file to fix.
 - Debugging the page: when USB or wireless debugging is on, the WebView can be inspected
   (`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then Chrome DevTools protocol).

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: the title bar and its menu are gone, so Settings lives here. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="settings" android:enabled="true" android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/settings" android:shortcutLongLabel="@string/settings">
+        <intent android:action="com.example.igwrapper.SETTINGS"
+            android:targetPackage="com.example.igwrapper" android:targetClass="com.example.igwrapper.FeedActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="update" android:enabled="true" android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/update" android:shortcutLongLabel="@string/update">
+        <intent android:action="com.example.igwrapper.UPDATE"
+            android:targetPackage="com.example.igwrapper" android:targetClass="com.example.igwrapper.FeedActivity" />
+    </shortcut>
+</shortcuts>
