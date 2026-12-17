@@ -1,7 +1,6 @@
 package com.example.igwrapper;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -25,13 +24,14 @@ public class LoginActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                String url = req.getUrl().toString();
-                if (!req.isForMainFrame() || Links.isInApp(url)) return false; // the captcha runs in its own frame
-                if (Links.isWeb(url)) {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-                    catch (ActivityNotFoundException ignored) { }
-                }
-                return true;
+                // Login, captcha and code checks hop across Meta's own sites: keep every web page here.
+                return !Links.isWeb(req.getUrl().toString());
+            }
+
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
+                Uri u = Uri.parse(url); // shown under the title so a stuck step can be reported
+                if (getActionBar() != null) getActionBar().setSubtitle(u.getHost() + u.getPath());
             }
 
             @Override
