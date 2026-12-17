@@ -16,13 +16,17 @@ final class Links {
         return false;
     }
 
-    /** Logged-in landing pages: the feed, or the "save your login info?" prompt. */
-    static boolean isHome(String url) {
+    private static final String[] AUTH_STEPS = {"/accounts/login", "/accounts/signup", "/accounts/emailsignup",
+            "/accounts/password", "/challenge", "/two_factor", "/auth_platform", "/checkpoint"};
+
+    /** Any Instagram page past the login, captcha and code steps. */
+    static boolean isPastLogin(String url) {
         try {
             URI u = new URI(url);
             String path = u.getPath() == null ? "" : u.getPath();
-            return isInApp(url) && u.getHost().endsWith("instagram.com")
-                    && (path.isEmpty() || path.equals("/") || path.startsWith("/accounts/onetap"));
+            if (!isInApp(url) || !u.getHost().endsWith("instagram.com")) return false;
+            for (String step : AUTH_STEPS) if (path.startsWith(step)) return false;
+            return true;
         } catch (Exception e) {
             return false;
         }

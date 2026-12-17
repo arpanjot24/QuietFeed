@@ -35,14 +35,24 @@ public class LoginActivity extends Activity {
             }
 
             @Override
-            public void onPageFinished(WebView v, String url) {
-                if (!Session.loggedIn() || !Links.isHome(url)) return; // still on login, captcha or code pages
-                CookieManager.getInstance().flush();
-                startActivity(new Intent(LoginActivity.this, FeedActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            public void onPageFinished(WebView v, String url) { leaveIfLoggedIn(url); }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
+                leaveIfLoggedIn(url); // Instagram switches pages without reloading after login
             }
         });
         String url = getIntent().getStringExtra("url");
+        if (url == null && Session.loggedIn()) { leaveIfLoggedIn(Session.SITE + "/"); return; }
         web.loadUrl(url != null ? url : Session.SITE + "/accounts/login/");
+    }
+
+    private boolean left;
+
+    private void leaveIfLoggedIn(String url) {
+        if (left || !Session.loggedIn() || !Links.isPastLogin(url)) return; // still on login, captcha or code pages
+        left = true;
+        CookieManager.getInstance().flush();
+        startActivity(new Intent(this, FeedActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 }
