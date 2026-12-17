@@ -1,0 +1,28 @@
+# Push a tag like quiet-feed-v6 (the number is the versionCode): runs the tests, builds a signed APK, publishes a release.
+# Needs the QUIET_FEED_KEYSTORE_B64 secret (the base64 signing key); without the same key, phones refuse the update.
+name: quiet-feed-release
+on:
+  push:
+    tags: ['quiet-feed-v*']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Test and build signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.QUIET_FEED_KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/k.jks"
+          chmod +x gradlew
+          export KEYSTORE_FILE="$RUNNER_TEMP/k.jks" VERSION_CODE="${GITHUB_REF_NAME#quiet-feed-v}"
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk QuietFeed.apk
+      - name: Publish release (not marked latest: GK Prep's updater reads "latest" from this repo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" QuietFeed.apk --title "Quiet Feed ${GITHUB_REF_NAME#quiet-feed-v}" --latest=false --generate-notes

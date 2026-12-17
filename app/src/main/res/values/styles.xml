@@ -1,0 +1,20 @@
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#FFFFFF</item>
+        <item name="android:colorPrimaryDark">#F2F2F2</item>
+        <item name="android:colorAccent">#E1306C</item>
+        <item name="android:actionBarStyle">@style/Bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Bar" parent="android:Widget.Material.Light.ActionBar.Solid">
+        <item name="android:background">#FFFFFF</item>
+        <item name="android:elevation">1dp</item>
+        <item name="android:titleTextStyle">@style/BarTitle</item>
+    </style>
+    <style name="BarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">#111111</item>
+    </style>
+    <style name="Viewer" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#000000</item>
+    </style>
+</resources>
