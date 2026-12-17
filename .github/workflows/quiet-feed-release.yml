@@ -30,7 +30,7 @@ jobs:
           ./gradlew testDebugUnitTest assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk QuietFeed.apk
       - if: env.HAS_KEY == 'true'
-        name: Publish release (not marked latest: GK Prep's updater reads "latest" from this repo)
+        name: Publish release, not marked latest since GK Prep reads latest from this repo
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" QuietFeed.apk --title "Quiet Feed ${GITHUB_REF_NAME#quiet-feed-v}" --latest=false --generate-notes
