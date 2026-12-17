@@ -43,7 +43,7 @@ final class Updater {
             c.setRequestProperty("Accept", "application/vnd.github+json");
             c.setRequestProperty("User-Agent", "quiet-feed-updater");
             if (c.getResponseCode() != 200) throw new IOException("GitHub answered " + c.getResponseCode());
-            return newest(new JSONArray(Api.read(c.getInputStream())), current);
+            return newest(new JSONArray(read(c.getInputStream())), current);
         } finally {
             c.disconnect();
         }
@@ -62,7 +62,7 @@ final class Updater {
             JSONArray assets = r.optJSONArray("assets");
             for (int a = 0; assets != null && a < assets.length(); a++) {
                 JSONObject asset = assets.optJSONObject(a);
-                String url = Api.str(asset, "browser_download_url");
+                String url = asset == null || asset.isNull("browser_download_url") ? null : asset.optString("browser_download_url");
                 if (url != null && url.endsWith(".apk")) { best = new Update(code, url); break; }
             }
         }
@@ -107,5 +107,14 @@ final class Updater {
         a.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
         return true;
+    }
+
+    static String read(InputStream in) throws IOException {
+        try (InputStream i = in) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = i.read(buf)) > 0; ) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        }
     }
 }

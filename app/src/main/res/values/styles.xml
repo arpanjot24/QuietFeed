@@ -14,7 +14,4 @@
     <style name="BarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
         <item name="android:textColor">#111111</item>
     </style>
-    <style name="Viewer" parent="android:Theme.Material.NoActionBar.Fullscreen">
-        <item name="android:windowBackground">#000000</item>
-    </style>
 </resources>

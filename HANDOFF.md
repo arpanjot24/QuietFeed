@@ -2,40 +2,45 @@
 
 Original cloud session: https://claude.ai/code/session_017ibYAwQgNKZerS85ZkqTZW
 
-## What the user asked for
-An Android app for their own Instagram account where:
-1. Stories are hidden by default; a button shows if anyone posted and opens them.
-2. A switch decides whether people see that they viewed their story (off by default).
-3. No ads.
-4. It is a real Android app (native screens), not the website in a frame.
-5. Auto-update: the app shows "Update available" when a new version is published.
+## What the user wants
+Instagram on Android with the stories hidden. Also: no ads, and in-app updates.
+
+History: versions 1-9 were a native app built on Instagram's unofficial endpoints. Instagram blocked those
+requests (`400 {"spam":true}` for the feed, an HTML page for the stories tray). On 2026-12-17 the user chose
+to switch to the website instead: version 10 is instagram.com in a WebView with the stories bar hidden.
 
 ## Where things are
-- Code: public repo `arpanjot24/QuietFeed`, branch `main` (moved from the `quiet-feed` branch of `gk-prep-releases` on 2026-12-17; releases v1-7 were never published there).
+- Code: public repo `arpanjot24/QuietFeed`, branch `main`.
 - Package `com.example.igwrapper`, app name "Quiet Feed", plain Java, minSdk 24, targetSdk 35.
-- `Api.java`: Instagram's unofficial web endpoints with the login cookies (timeline, reels_tray, reels_media, likes, story seen). Ads are dropped while parsing. Unit tests in `ApiTest.java`.
-- `LoginActivity.java`: Instagram's own login page in a WebView; leaves for the native feed once logged in (`Links.isPastLogin`).
-- `FeedActivity` (feed + Stories button + menu), `StoriesActivity` (who posted), `ViewerActivity` (full-screen photos/videos/stories).
+- `FeedActivity.java`: the one screen. instagram.com in a WebView (login happens there too), menu with
+  "Show stories", "Reload", "Check for updates". Other sites open in the phone's browser (`Links.java`).
+  Blocks `/stories/` pages while stories are hidden. File picker works for posting.
+- `assets/quiet.js`: injected on every page. Hides the stories bar (the short strip holding 2+
+  `[aria-label^="Story by"]` buttons), hides posts labelled "Sponsored"/"Ad", and swallows taps on story links.
+  When Instagram changes its page, this is the file to fix.
+- Debugging the page: when USB or wireless debugging is on, the WebView can be inspected
+  (`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then Chrome DevTools protocol).
 - `Updater.java`: checks GitHub releases tagged `quiet-feed-vN` (N = versionCode), downloads and installs.
-- `.github/workflows/quiet-feed-release.yml`: pushing tag `quiet-feed-vN` builds, signs and publishes. It skips until the repo secrets `QUIET_FEED_KEYSTORE_B64` and `QUIET_FEED_KEYSTORE_PASSWORD` exist.
+- `.github/workflows/quiet-feed-release.yml`: pushing tag `quiet-feed-vN` builds, signs and publishes.
 
 ## Signing key (important)
 On 2026-12-17 the app moved to a new key (alias `quietfeed`, random password), made on the user's PC. The old
 `androiddebugkey` key is retired, so the phone had to uninstall versions 1-7 once before installing version 8.
 Nothing about the key is in git. Local builds read `signing/keystore.properties` and `signing/quiet-feed.jks`
 (backup: `C:\Users\hp\android-build-tools\quietfeed.keystore` + `quietfeed-signing.properties`).
-CI needs the secrets `QUIET_FEED_KEYSTORE_B64` (contents of `signing/quiet-feed.jks.b64.txt`) and `QUIET_FEED_KEYSTORE_PASSWORD`.
+CI secrets `QUIET_FEED_KEYSTORE_B64` and `QUIET_FEED_KEYSTORE_PASSWORD` are set on the repo.
 A different key means the phone refuses updates.
 
-## Status at handoff
-- Latest build: version 7 (sent to the user as an APK; no GitHub release published yet).
-- Login: worked after waiting out Meta's captcha loop. Version 7 fixes being left on the website after login.
-- Not yet confirmed with a real account: whether the native feed and stories load (the endpoints are unofficial and may need adjusting).
-- User has not yet added the `QUIET_FEED_KEYSTORE_B64` secret, so in-app auto-update has nothing to find yet.
-- Not built yet: creating posts, comments, profiles, search, DMs, Reels tab, notifications, inline video in the feed.
+## Status
+- v8 published on GitHub (old native app). v10 (website) tested on the user's Lenovo tablet (TB373FU):
+  stories bar hidden, feed visible, opening a story sends you back to the feed.
+- The user's Xiaomi phone blocks installs over adb ("Install via USB" off) and Play Protect sometimes blocks
+  sideloads: copy the APK to Download and install from the file manager.
+- Not done: hiding stories on profile pages (the ring around a profile picture), hiding "seen" on stories.
 
 ## Do not
 - Disguise the app's identity to get past Meta's security checks (declined in the original session).
 
 ## Build
 `VERSION_CODE=N ./gradlew testDebugUnitTest assembleRelease` -> `app/build/outputs/apk/release/app-release.apk`
+(on this PC: JAVA_HOME and the SDK are in `C:\Users\hp\android-build-tools`).
