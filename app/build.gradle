@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 // CI passes VERSION_CODE from the tag (quiet-feed-v5 -> 5); the app compares it with the newest GitHub release.
-def vc = (System.getenv('VERSION_CODE') ?: '11').toInteger()
+def vc = (System.getenv('VERSION_CODE') ?: '12').toInteger()
 
 android {
     namespace 'com.example.igwrapper'
@@ -39,6 +39,7 @@ dependencies {
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22') // keeps the libraries' Kotlin versions in step
     implementation 'androidx.core:core:1.13.1' // FileProvider, to hand the downloaded update to the installer
     implementation 'androidx.webkit:webkit:1.12.1' // run the hiding script before Instagram's page draws
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0' // pull down to refresh
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303' // real JSON parser for JVM unit tests
 }

@@ -22,6 +22,13 @@ to switch to the website instead: version 10 is instagram.com in a WebView with 
   Stories bar only on the home page (`/`) and only a short wide strip, so Messages and Reels are untouched.
   Ad reels (`reelAd`) keep their height, are invisible, muted, and scrolled past in the swipe direction.
   When Instagram changes its page, this is the file to fix.
+- Version 12 extras (each a Settings switch, read by the script via `QuietApp.flags()`): hide Reels in the feed,
+  Explore grid (Search stays), Reels tab, counts; stop at "You're all caught up"; Reels auto-scroll (the app sends
+  a real swipe, `swipeUp()`), keep sound, daily limit (`reelsTick`), fit video in landscape; pull to refresh
+  (`top()` says when the page is at the top); dark mode (values-night theme); Save button (asks
+  `/api/v1/media/<id>/info/` like Instagram's page does, then DownloadManager); open instagram.com links
+  (the `LinkAlias` activity-alias, enabled from Settings).
+- The WebView must be added with MATCH_PARENT: wrap-content makes `100vh` 0 in the page and Reels go black.
 - Debugging the page: when USB or wireless debugging is on, the WebView can be inspected
   (`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then Chrome DevTools protocol).
 - `Updater.java`: checks GitHub releases tagged `quiet-feed-vN` (N = versionCode), downloads and installs.

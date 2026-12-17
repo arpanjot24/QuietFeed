@@ -1,6 +1,12 @@
 <resources>
-    <!-- No title bar: Instagram's page fills the screen, and the strips behind the system bars take the page's colour. -->
+    <!-- No title bar: Instagram's page fills the screen, and the strips behind the system bars take the page's colour.
+         Light here; values-night makes it dark when the device is dark (the WebView then asks Instagram for its dark look). -->
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#E1306C</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+    <!-- Used when "Dark mode when the device is dark" is switched off. -->
+    <style name="AppTheme.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">#E1306C</item>
         <item name="android:windowBackground">@android:color/white</item>
     </style>
