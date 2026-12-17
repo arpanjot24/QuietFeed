@@ -19,7 +19,7 @@ android {
         rel {
             storeFile file(System.getenv('KEYSTORE_FILE') ?: '../signing/quiet-feed.jks')
             storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
-            keyAlias System.getenv('KEY_ALIAS') ?: 'quietfeed'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey' // the key the first installs were signed with
             keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
         }
     }
